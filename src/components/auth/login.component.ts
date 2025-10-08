@@ -1,290 +1,230 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { LoginRequest } from '../../models/user.model';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="auth-container">
-      <div class="auth-card">
-        <div class="auth-header">
-          <h1>Welcome Back</h1>
-          <p>Sign in to your account</p>
-        </div>
-        
-        <form (ngSubmit)="onSubmit()" class="auth-form">
-          @if (error()) {
-            <div class="error-message">{{ error() }}</div>
-          }
-          
-          <div class="form-group">
-            <label for="email">Email Address</label>
-            <input
-              type="email"
-              id="email"
-              [(ngModel)]="loginData.email"
-              name="email"
-              required
-              class="form-input"
-              placeholder="Enter your email"
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              [(ngModel)]="loginData.password"
-              name="password"
-              required
-              class="form-input"
-              placeholder="Enter your password"
-            />
-          </div>
-          
-          <button type="submit" [disabled]="loading()" class="btn-primary">
-            @if (loading()) {
-              <span class="loading-spinner"></span>
-              Signing In...
-            } @else {
-              Sign In
-            }
-          </button>
-          
-          <div class="auth-footer">
-            <p>Don't have an account? <a (click)="goToRegister()" class="link">Sign up</a></p>
-          </div>
-          
-          <div class="demo-credentials">
-            <h3>Demo Credentials:</h3>
-           <p><strong>Admin:</strong> admin&#64;hotel.com / password</p>
-<p><strong>User:</strong> user&#64;hotel.com / password</p>
-
-          </div>
-        </form>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Welcome Back 👋</h1>
+        <p>Login to your account</p>
       </div>
+
+      <form (ngSubmit)="onLogin()" class="auth-form">
+        <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="email" name="email" required class="form-input" placeholder="Enter your email" />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" [(ngModel)]="password" name="password" required class="form-input" placeholder="Enter your password" />
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Logging in...' : 'Login' }}
+        </button>
+
+        <div class="auth-footer">
+          <p>Don't have an account? <span class="link" (click)="goToRegister()">Register</span></p>
+        </div>
+
+        <div class="demo-credentials">
+          <h3>Demo Credentials</h3>
+          <p>Email: admin&#64;hotel.com | Password: password</p>
+          <p>Email: user&#64;hotel.com | Password: password</p>
+        </div>
+      </form>
     </div>
+  </div>
   `,
   styles: [`
-    .auth-container {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      padding: 1rem;
-    }
+  .auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+  }
 
-    .auth-card {
-      background: white;
-      padding: 2.5rem;
-      border-radius: 16px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-      width: 100%;
-      max-width: 400px;
-      animation: fadeInUp 0.6s ease-out;
-    }
+  .auth-card {
+    background: white;
+    padding: 4rem;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+    max-width: 1000px;
+    width: 200%;
+    animation: fadeInUp 0.6s ease-out;
+  }
 
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-    .auth-header {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
+  .auth-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
 
-    .auth-header h1 {
-      color: #1f2937;
-      font-size: 2rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
+  .auth-header h1 {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+  }
 
-    .auth-header p {
-      color: #6b7280;
-      font-size: 1rem;
-    }
+  .auth-header p {
+    font-size: 2.5rem;
+    color: #6b7280;
+  }
 
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
 
-    .form-group label {
-      color: #374151;
-      font-weight: 600;
-      font-size: 0.875rem;
-    }
+  .form-group label {
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: #374151;
+  }
 
-    .form-input {
-      padding: 0.75rem 1rem;
-      border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 1rem;
-      transition: all 0.2s;
-      background: #f9fafb;
-    }
+  .form-input {
+    padding: 1.5rem 1.25rem;
+    font-size: 2rem;
+    border-radius: 12px;
+    border: 2px solid #e5e7eb;
+    background: #f9fafb;
+    transition: all 0.2s;
+  }
 
-    .form-input:focus {
-      outline: none;
-      border-color: #2563eb;
-      background: white;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
+  .form-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+  }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: white;
-      padding: 0.875rem 1.5rem;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
+  .btn-primary {
+    padding: 1.5rem 2rem;
+    font-size: 2.5rem;
+    font-weight: 600;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: white;
+    transition: all 0.25s ease;
+  }
 
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
-    }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(37,99,235,0.35);
+  }
 
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 
-    .loading-spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid transparent;
-      border-top: 2px solid white;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
+  .error-message {
+    background: #fef2f2;
+    color: #dc2626;
+    padding: 1.2rem 1.5rem;
+    font-size: 2.5rem;
+    border-radius: 12px;
+    border: 1px solid #fecaca;
+  }
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
+  .auth-footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 2.5rem;
+  }
 
-    .error-message {
-      background: #fef2f2;
-      color: #dc2626;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      border: 1px solid #fecaca;
-      font-size: 0.875rem;
-    }
+  .link {
+    color: #2563eb;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
 
-    .auth-footer {
-      text-align: center;
-      margin-top: 1rem;
-    }
+  .link:hover {
+    text-decoration: underline;
+  }
 
-    .auth-footer p {
-      color: #6b7280;
-      font-size: 0.875rem;
-    }
+  .demo-credentials {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: #f3f4f6;
+    border-radius: 12px;
+    font-size: 2.5rem;
+  }
 
-    .link {
-      color: #2563eb;
-      cursor: pointer;
-      font-weight: 600;
-      text-decoration: none;
-    }
+  .demo-credentials h3 {
+    margin-bottom: 0.75rem;
+    color: #374151;
+  }
 
-    .link:hover {
-      text-decoration: underline;
-    }
+  @media (max-width: 768px) {
+    .auth-card { padding: 3rem; }
+    .auth-header h1 { font-size: 3.5rem; }
+    .auth-header p { font-size: 2rem; }
+    .form-input { font-size: 2rem; padding: 2rem; }
+    .btn-primary { font-size: 2rem; padding: 2rem; }
+  }
 
-    .demo-credentials {
-      margin-top: 1.5rem;
-      padding: 1rem;
-      background: #f3f4f6;
-      border-radius: 8px;
-      font-size: 0.875rem;
-    }
-
-    .demo-credentials h3 {
-      margin: 0 0 0.5rem 0;
-      color: #374151;
-      font-size: 0.875rem;
-    }
-
-    .demo-credentials p {
-      margin: 0.25rem 0;
-      color: #4b5563;
-    }
+  @media (max-width: 480px) {
+    .auth-card { padding: 2rem; }
+    .auth-header h1 { font-size: 2rem; }
+    .auth-header p, .form-input, .btn-primary { font-size: 2rem; }
+  }
   `]
 })
 export class LoginComponent {
-  loginData: LoginRequest = {
-    email: '',
-    password: ''
-  };
-  
-  loading = signal(false);
-  error = signal('');
+  email = '';
+  password = '';
+  loading = false;
+  errorMessage = '';
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
-  onSubmit(): void {
-    if (!this.loginData.email || !this.loginData.password) {
-      this.error.set('Please fill in all fields');
-      return;
-    }
-
-    this.loading.set(true);
-    this.error.set('');
-
-    this.authService.login(this.loginData).subscribe({
-      next: (user) => {
-        this.loading.set(false);
-        if (user.role === 'admin') {
-          this.router.navigate(['/admin']);
-        } else {
-          this.router.navigate(['/dashboard']);
-        }
+  onLogin() {
+    this.loading = true;
+    this.authService.login({ email: this.email, password: this.password }).subscribe({
+      next: (res) => {
+        this.loading = false;
+        localStorage.setItem('user', JSON.stringify(res));
+        this.router.navigate(['/']);
       },
-      error: (error) => {
-        this.loading.set(false);
-        this.error.set(error);
+      error: (err) => {
+        this.loading = false;
+        this.errorMessage = err.error?.message || 'Login failed. Please try again.';
       }
     });
   }
 
-  goToRegister(): void {
+  goToRegister() {
     this.router.navigate(['/register']);
   }
 }

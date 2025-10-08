@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { User, LoginRequest, RegisterRequest } from '../models/user.model';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +11,6 @@ export class AuthService {
   public isLoggedIn = signal(false);
 
   constructor() {
-    // Check for stored user on service initialization
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
       const user = JSON.parse(storedUser);
@@ -22,10 +20,8 @@ export class AuthService {
   }
 
   login(loginData: LoginRequest): Observable<User> {
-    // Simulate API call
     return new Observable(observer => {
       setTimeout(() => {
-        // Mock users for demo
         const mockUsers: User[] = [
           {
             id: '1',
@@ -60,7 +56,6 @@ export class AuthService {
   }
 
   register(registerData: RegisterRequest): Observable<User> {
-    // Simulate API call
     return new Observable(observer => {
       setTimeout(() => {
         const newUser: User = {
@@ -71,7 +66,7 @@ export class AuthService {
           role: 'user',
           createdAt: new Date()
         };
-        
+
         localStorage.setItem('currentUser', JSON.stringify(newUser));
         this.currentUserSubject.next(newUser);
         this.isLoggedIn.set(true);
@@ -94,5 +89,10 @@ export class AuthService {
   isAdmin(): boolean {
     const user = this.getCurrentUser();
     return user?.role === 'admin';
+  }
+
+  isUser(): boolean {
+    const user = this.getCurrentUser();
+    return user?.role === 'user';
   }
 }

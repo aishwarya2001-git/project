@@ -16,12 +16,10 @@ import { RegisterRequest } from '../../models/user.model';
           <h1>Create Account</h1>
           <p>Join our hotel booking platform</p>
         </div>
-        
+
         <form (ngSubmit)="onSubmit()" class="auth-form">
-          @if (error()) {
-            <div class="error-message">{{ error() }}</div>
-          }
-          
+          <div *ngIf="error()" class="error-message">{{ error() }}</div>
+
           <div class="form-row">
             <div class="form-group">
               <label for="firstName">First Name</label>
@@ -35,7 +33,7 @@ import { RegisterRequest } from '../../models/user.model';
                 placeholder="First name"
               />
             </div>
-            
+
             <div class="form-group">
               <label for="lastName">Last Name</label>
               <input
@@ -49,7 +47,7 @@ import { RegisterRequest } from '../../models/user.model';
               />
             </div>
           </div>
-          
+
           <div class="form-group">
             <label for="email">Email Address</label>
             <input
@@ -62,7 +60,7 @@ import { RegisterRequest } from '../../models/user.model';
               placeholder="Enter your email"
             />
           </div>
-          
+
           <div class="form-group">
             <label for="password">Password</label>
             <input
@@ -75,16 +73,12 @@ import { RegisterRequest } from '../../models/user.model';
               placeholder="Create a password"
             />
           </div>
-          
+
           <button type="submit" [disabled]="loading()" class="btn-primary">
-            @if (loading()) {
-              <span class="loading-spinner"></span>
-              Creating Account...
-            } @else {
-              Create Account
-            }
+            <span *ngIf="loading()" class="loading-spinner"></span>
+            {{ loading() ? 'Creating Account...' : 'Create Account' }}
           </button>
-          
+
           <div class="auth-footer">
             <p>Already have an account? <a (click)="goToLogin()" class="link">Sign in</a></p>
           </div>
@@ -99,76 +93,72 @@ import { RegisterRequest } from '../../models/user.model';
       align-items: center;
       justify-content: center;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      padding: 1rem;
+      padding: 1.5rem;
     }
 
     .auth-card {
       background: white;
-      padding: 2.5rem;
-      border-radius: 16px;
+      padding: 3.5rem;
+      border-radius: 25px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-      width: 100%;
-      max-width: 450px;
+      width: 400%;
+      max-width: 1000px;
       animation: fadeInUp 0.6s ease-out;
     }
 
     @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .auth-header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 2.5rem;
     }
 
     .auth-header h1 {
       color: #1f2937;
-      font-size: 2rem;
+      font-size: 4rem;
       font-weight: 700;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.75rem;
     }
 
     .auth-header p {
       color: #6b7280;
-      font-size: 1rem;
+      font-size: 3rem;
     }
 
     .auth-form {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 2rem;
     }
 
     .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.75rem;
     }
 
     .form-group label {
       color: #374151;
       font-weight: 600;
-      font-size: 0.875rem;
+      font-size: 2.5rem;
     }
 
     .form-input {
-      padding: 0.75rem 1rem;
+      padding: 1rem 1.25rem;
       border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 1rem;
+      border-radius: 10px;
+      font-size: 2.5rem;
+      width: 100%;
+      box-sizing: border-box;
       transition: all 0.2s;
       background: #f9fafb;
     }
@@ -183,10 +173,10 @@ import { RegisterRequest } from '../../models/user.model';
     .btn-primary {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: white;
-      padding: 0.875rem 1.5rem;
+      padding: 1.1rem 1.6rem;
       border: none;
-      border-radius: 8px;
-      font-size: 1rem;
+      border-radius: 10px;
+      font-size: 2.5rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -197,8 +187,8 @@ import { RegisterRequest } from '../../models/user.model';
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.35);
     }
 
     .btn-primary:disabled {
@@ -208,8 +198,8 @@ import { RegisterRequest } from '../../models/user.model';
     }
 
     .loading-spinner {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border: 2px solid transparent;
       border-top: 2px solid white;
       border-radius: 50%;
@@ -217,28 +207,26 @@ import { RegisterRequest } from '../../models/user.model';
     }
 
     @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
     .error-message {
       background: #fef2f2;
       color: #dc2626;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
       border: 1px solid #fecaca;
-      font-size: 0.875rem;
+      font-size: 2.5rem;
     }
 
     .auth-footer {
       text-align: center;
-      margin-top: 1rem;
+      margin-top: 2rem;
     }
 
     .auth-footer p {
       color: #6b7280;
-      font-size: 0.875rem;
+      font-size: 2.5rem;
     }
 
     .link {
@@ -252,9 +240,15 @@ import { RegisterRequest } from '../../models/user.model';
       text-decoration: underline;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 600px) {
       .form-row {
         grid-template-columns: 1fr;
+      }
+      .auth-card {
+        padding: 2rem;
+      }
+      .auth-header h1 {
+        font-size: 2.5rem;
       }
     }
   `]
@@ -266,14 +260,11 @@ export class RegisterComponent {
     firstName: '',
     lastName: ''
   };
-  
+
   loading = signal(false);
   error = signal('');
 
-  constructor(
-    private authService: AuthService,
-    private router: Router
-  ) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   onSubmit(): void {
     if (!this.registerData.email || !this.registerData.password || 
@@ -286,13 +277,13 @@ export class RegisterComponent {
     this.error.set('');
 
     this.authService.register(this.registerData).subscribe({
-      next: (user) => {
+      next: () => {
         this.loading.set(false);
         this.router.navigate(['/dashboard']);
       },
-      error: (error) => {
+      error: (err) => {
         this.loading.set(false);
-        this.error.set(error);
+        this.error.set(err);
       }
     });
   }
